@@ -992,14 +992,6 @@ function bfa_is_pagetemplate_active($pagetemplate = '') {
 	
 	
 
-/**
- * Registers an editor stylesheet for the current theme.
- */
-function wpdocs_theme_add_editor_styles() {
-    $font_url = str_replace( ',', '%2C', '//fonts.googleapis.com/css?family=Lato:300,400,700' );
-    add_editor_style( $font_url );
-}
-add_action( 'after_setup_theme', 'wpdocs_theme_add_editor_styles' );
 
 
 
