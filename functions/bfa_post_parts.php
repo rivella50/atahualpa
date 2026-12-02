@@ -143,7 +143,11 @@ function bfa_post_bodycopy($before = '<div class="post-bodycopy clearfix">', $af
 	}
 	
 	if ($do_full_post == 1) {
-		$bfa_ata_more_tag_final = str_replace("%post-title%", the_title('', '', false), $bfa_ata['more_tag']);
+		$bfa_ata_more_tag_final = str_replace(
+            "%post-title%",
+            the_title('', '', false),
+            (string) ($bfa_ata['more_tag'] ?? '')
+        );
 		the_content($bfa_ata_more_tag_final); 
 	} else { 
 		if (function_exists('the_post_thumbnail') AND !function_exists('tfe_get_image')) {

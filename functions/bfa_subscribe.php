@@ -70,6 +70,12 @@ onfocus="this.value='';" />
 }
 function widget_bfa_subscribe_control() {
 	$options = $newoptions = get_option('widget_bfa_subscribe');
+	
+	//Added for PHP 8.4+
+	if ( ! is_array( $options ) ) {
+       $options = $newoptions = [];
+    }
+    
 	if ( isset($_POST["subscribe-submit"]) ) {
 		$newoptions['title'] = strip_tags(stripslashes($_POST["subscribe-title"]));
 		
@@ -93,6 +99,21 @@ function widget_bfa_subscribe_control() {
 		$options = $newoptions;
 		update_option('widget_bfa_subscribe', $options);
 	}
+	
+	$defaults = [
+	    'title'                 => '',
+	    'field-text'            => '',
+	    'submit-text'           => '',
+	    'email-text'            => '',
+	    'posts-text'            => '',
+	    'comments-text'         => '',
+	    'id'                    => '',
+	    'google-or-feedburner'  => 'google',
+    ];
+
+    $options = array_merge( $defaults, $options );
+
+	
 	$title = esc_attr($options['title']);
 	$email_text = format_to_edit($options['email-text']);
 	$field_text = esc_attr($options['field-text']);
