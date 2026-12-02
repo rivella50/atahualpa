@@ -132,11 +132,13 @@ function bfa_escape($string) {
 }
 
 
+if ( ! function_exists( 'bfa_footer_output' ) ) :
 function bfa_footer_output($footer_content) {
 	global $bfa_ata;
 	$footer_content .= '';
 	return $footer_content;
 }
+endif;
 
 // Move Featured Content Gallery down in script order in wp_head(), so that jQuery can finish before mootools
 // Since 3.6 this probably won't work because as per the new WP rules wp_head() must be right before </head>

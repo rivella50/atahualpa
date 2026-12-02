@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'bfa_post_kicker' ) ) :
 function bfa_post_kicker($before = '<div class="post-kicker">', $after = '</div>') 
 {
 	global $bfa_ata;
@@ -24,7 +25,9 @@ function bfa_post_kicker($before = '<div class="post-kicker">', $after = '</div>
     	}
     }
 }
+endif;
 
+if ( ! function_exists( 'bfa_post_headline' ) ) :
 function bfa_post_headline($before = '<div class="post-headline">', $after = '</div>') 
 {
 	global $bfa_ata, $post;
@@ -86,10 +89,12 @@ function bfa_post_headline($before = '<div class="post-headline">', $after = '</
 		<?php echo $after;
 	}
 }
+endif;
 
 
 
 
+if ( ! function_exists( 'bfa_post_byline' ) ) :
 function bfa_post_byline($before = '<div class="post-byline">', $after = '</div>') 
 {
 	global $bfa_ata, $post;
@@ -115,8 +120,10 @@ function bfa_post_byline($before = '<div class="post-byline">', $after = '</div>
     	}
     }
 }
+endif;
 
 						
+if ( ! function_exists( 'bfa_post_bodycopy' ) ) :
 function bfa_post_bodycopy($before = '<div class="post-bodycopy clearfix">', $after = '</div>') 
 {
 	global $bfa_ata, $post, $bfa_pagetemplate_name, $bfa_pagetemplate_full_post_count, $bfa_ata_postcount;
@@ -159,8 +166,10 @@ function bfa_post_bodycopy($before = '<div class="post-bodycopy clearfix">', $af
 	} 
 	echo $after;
 }
+endif;
 
 						
+if ( ! function_exists( 'bfa_post_pagination' ) ) :
 function bfa_post_pagination($before = '<p class="post-pagination"><strong>Pages:', $after = '</strong></p>') 
 {
 	global $bfa_ata, $bfa_ata_postcount;
@@ -177,8 +186,10 @@ function bfa_post_pagination($before = '<p class="post-pagination"><strong>Pages
 		wp_link_pages('before='.$before.'&after='.$after.'&next_or_number=number'); 
 	} 
 }
+endif;
 
 
+if ( ! function_exists( 'bfa_archives_page' ) ) :
 function bfa_archives_page($before = '<div class="archives-page">', $after = '</div>') 
 {
 	global $bfa_ata, $wp_query;
@@ -211,8 +222,10 @@ function bfa_archives_page($before = '<div class="archives-page">', $after = '</
 		echo $after;
 	}
 }
+endif;
 
 
+if ( ! function_exists( 'bfa_post_footer' ) ) :
 function bfa_post_footer($before = '<div class="post-footer">', $after = '</div>') 
 {
 	global $bfa_ata, $post;
@@ -238,8 +251,10 @@ function bfa_post_footer($before = '<div class="post-footer">', $after = '</div>
     	}
     }
 }
+endif;
 
 
+if ( ! function_exists( 'bfa_get_comments' ) ) :
 function bfa_get_comments() 
 {
 	global $bfa_ata;
@@ -260,4 +275,5 @@ function bfa_get_comments()
 		}
 	}
 }
+endif;
 ?>
