@@ -2,7 +2,12 @@
 $bfa_ata_version = "3.7.27";
 
 // Load translation file above
-load_theme_textdomain('atahualpa');
+
+
+add_action('init', function() {
+    load_theme_textdomain('atahualpa');
+});
+
 
 // get default theme options
 include_once (get_template_directory() . '/functions/bfa_theme_options.php');
@@ -93,12 +98,6 @@ include_once (get_template_directory() . '/functions/bfa_post_parts.php');
 if (!function_exists('paged_comments'))  
 	include_once (get_template_directory() . '/functions/bfa_custom_comments.php');
 	
-// Since 3.5.2: JSON for PHP 4 & 5.1:
-if (!function_exists('json_decode')) {
-	include_once (get_template_directory() . '/functions/JSON.php');
-	function json_encode($data) { $json = new Services_JSON(); return( $json->encode($data) ); }
-	function json_decode($data) { $json = new Services_JSON(); return( $json->decode($data) ); }
-}
 function bfa_toArray($data) {
     if (is_object($data)) $data = get_object_vars($data);
     return is_array($data) ? array_map(__FUNCTION__, $data) : $data;
@@ -126,16 +125,20 @@ add_action('admin_menu', 'bfa_ata_add_admin');
 
 // Escape single & double quotes
 function bfa_escape($string) {
+	$string = (string) $string;
 	$string = str_replace('"', '&#34;', $string);
 	$string = str_replace("'", '&#39;', $string);
 	return $string;
 }
 
+
+if ( ! function_exists( 'bfa_footer_output' ) ) :
 function bfa_footer_output($footer_content) {
 	global $bfa_ata;
 	$footer_content .= '';
 	return $footer_content;
 }
+endif;
 
 // Move Featured Content Gallery down in script order in wp_head(), so that jQuery can finish before mootools
 // Since 3.6 this probably won't work because as per the new WP rules wp_head() must be right before </head>
@@ -280,50 +283,70 @@ add_action( 'wp_ajax_bfa_delete_bfa_ata4', 'bfa_delete_bfa_ata4' );
 
 
 // Custom Excerpts 
-function bfa_wp_trim_excerpt($text) { // Fakes an excerpt if needed
+
+
+function bfa_wp_trim_excerpt($text) {
 
 	global $bfa_ata, $post;
 
-	if ( '' <> $text ) {
-//  an manual excerpt exists, stick on the 'custom read more' and we're done
+	$text = (string) $text;
+
+	if ( '' !== $text ) {
+
 		$words = preg_split("/\s+/u", $text);
-		$custom_read_more = str_replace('%permalink%', get_permalink(), $bfa_ata['custom_read_more']);
-		if ( get_the_title() == '' ) { 
+
+		$custom_read_more = str_replace(
+			'%permalink%',
+			(string) get_permalink(),
+			(string) ($bfa_ata['custom_read_more'] ?? '')
+		);
+
+		if ( get_the_title() === '' ) { 
 			$custom_read_more = str_replace('%title%', 'Permalink', $custom_read_more);
 		} else {		
-			$custom_read_more = str_replace('%title%', the_title('','',FALSE), $custom_read_more);
+			$custom_read_more = str_replace(
+				'%title%',
+				(string) the_title('', '', FALSE),
+				$custom_read_more
+			);
 		}
-		array_push($words, $custom_read_more);
-		$text = implode(' ', $words);
-		return $text;
+
+		$words[] = $custom_read_more;
+		return implode(' ', $words);
 	}
 
-	$text = get_the_content('');
-	$words = preg_split ("/\s+/u", $text);
-	$post_content = $post->post_content;
+	$text = (string) get_the_content('');
+	$words = preg_split("/\s+/u", $text);
+
+	$post_content = ( $post && isset( $post->post_content ) ) ? (string) $post->post_content : '';
 	$post_content_length = count(preg_split("/\s+/u", $post_content));
 
-// Build the excerpt from the post 
-		$text = apply_filters('the_content', $text);
- 		$text = str_replace(']]>', ']]>', $text);
-		$text = strip_tags($text, $bfa_ata['dont_strip_excerpts']);
-		$excerpt_length = $bfa_ata['excerpt_length'];
-		$words = preg_split("/\s+/u", $text, $excerpt_length + 1);
+	$text = apply_filters('the_content', $text);
+	$text = str_replace(']]>', ']]>', $text);
+	$text = strip_tags($text, (string) ($bfa_ata['dont_strip_excerpts'] ?? ''));
 
-// this is to handle the case where the number of words 
-// in the post equals the excerpt length
+	$excerpt_length = (int) ($bfa_ata['excerpt_length'] ?? 55);
+	$words = preg_split("/\s+/u", $text, $excerpt_length + 1);
 
- 	if ($post_content_length > $excerpt_length) {	
- 		array_pop($words);	
-//  		array_pop($words);	
-		$custom_read_more = str_replace('%permalink%', get_permalink(), $bfa_ata['custom_read_more']);
-		$custom_read_more = str_replace('%title%', the_title('','',FALSE), $custom_read_more);
-		array_push($words, $custom_read_more);
- 	}
-	$text = implode(' ', $words);
-	return $text;
+	if ( $post_content_length > $excerpt_length ) {	
+		array_pop($words);
 
-	return $text;
+		$custom_read_more = str_replace(
+			'%permalink%',
+			(string) get_permalink(),
+			(string) ($bfa_ata['custom_read_more'] ?? '')
+		);
+
+		$custom_read_more = str_replace(
+			'%title%',
+			(string) the_title('', '', FALSE),
+			$custom_read_more
+		);
+
+		$words[] = $custom_read_more;
+	}
+
+	return implode(' ', $words);
 }
 remove_filter('get_the_excerpt', 'wp_trim_excerpt');
 add_filter('get_the_excerpt', 'bfa_wp_trim_excerpt');
@@ -377,7 +400,7 @@ function bfa_widget_area($args = '') {
 	$r = wp_parse_args( $args, $defaults );
 	extract( $r, EXTR_SKIP );
 
-	$area_id = strtolower(str_replace(" ", "_", $r['name']));
+	$area_id = strtolower(str_replace(" ", "_", (string) $r['name']));
 	
 	# $bfa_widget_areas = get_option('bfa_widget_areas');
 	$bfa_widget_areas = $bfa_ata['bfa_widget_areas'];	
@@ -519,29 +542,30 @@ add_action( 'wp_ajax_reset_bfa_ata_widget_areas', 'bfa_ata_reset_widget_areas' )
 
 
 // Since 3.6.5: Import Settings
+
+
 function bfa_ata_import_settings() {
 	global $bfa_ata;
 	check_ajax_referer( "import_settings" );
-	
-	// was encoded with encodeURIComponent in bfa_css_admin_head.php
-	// $import_options = rawurldecode($_POST['options']);
-	$import_options = stripslashes($_POST['ataoptions']);
-	
+
+	$import_options = isset($_POST['ataoptions'])
+		? (string) stripslashes($_POST['ataoptions'])
+		: '';
+
 	// Since 3.5.2, use JSON 
-	if ( json_decode($import_options) != NULL AND strpos($import_options, 'use_bfa_seo') !== FALSE ) {
-		update_option('bfa_ata4', json_decode($import_options, TRUE));
-		echo "<strong><span style='color:green'>Success! Reloading admin area in 2 seconds... </span></strong><br />";		
-	
-	// Probably not a valid settings file:
+	if (
+		json_decode($import_options) !== NULL &&
+		strpos($import_options, 'use_bfa_seo') !== false
+	) {
+		update_option('bfa_ata4', json_decode($import_options, true));
+		echo "<strong><span style='color:green'>Success! Reloading admin area in 2 seconds... </span></strong><br />";
 	} else {
 		echo "<strong><span style='color:red'>Sorry, but doesn't appear 
 			to be a valid Atahualpa Settings File.</span></strong>";
-			#print_r($import_options);
-	}	
-	
+	}
+
 	die();
 }
-// add_action ( 'wp_ajax_' + [name of "action" in jQuery.ajax, see functions/bfa_css_admin_head.php], [name of function])
 add_action( 'wp_ajax_import_settings', 'bfa_ata_import_settings' );
 
 
@@ -843,21 +867,35 @@ $templateURI = get_template_directory_uri();
 $homeURL = esc_url( home_url() );
 
 // Since 3.6: Include Javascripts here and with wp_enqueue instead of header.php
-$isIE6 = (strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE 6.') !== FALSE);
+
  
 // Since 3.7.4: Enqueue with add_action
+
+
+
 function bfa_enqueue_scripts() {
 	global $isIE6, $bfa_ata;
 	$templateURI = get_template_directory_uri(); 
 
-	
 	if ( !is_admin() ) { 
 		
 		wp_enqueue_script('jquery');
 
-		if (strpos($bfa_ata['configure_header'],'%image')!== FALSE AND $bfa_ata['header_image_javascript'] != "0" 
-		AND $bfa_ata['crossslide_fade'] != "0") {
-			wp_register_script('crossslide', $templateURI . '/js/jquery.cross-slide.js', array('jquery'), '0.3.2' );
+		$configure_header = isset($bfa_ata['configure_header'])
+			? (string) $bfa_ata['configure_header']
+			: '';
+
+		if (
+			strpos($configure_header, '%image') !== false
+			&& $bfa_ata['header_image_javascript'] != "0"
+			&& $bfa_ata['crossslide_fade'] != "0"
+		) {
+			wp_register_script(
+				'crossslide',
+				$templateURI . '/js/jquery.cross-slide.js',
+				array('jquery'),
+				'0.3.2'
+			);
 			wp_enqueue_script('crossslide');
 		}
 	}
@@ -893,13 +931,19 @@ function bfa_incl($option) {
 
 
 function bfa_parse_widget_areas($content) {
+
+	$content = (string) $content;
 				
-	if ( strpos($content,'<?php bfa_widget_area') !== FALSE ) {
-		$content = preg_replace_callback("/<\?php bfa_widget_area(.*?)\((.*?)'(.*?)'(.*?)\)(.*?)\?>/s","bfa_parse_widget_areas_callback",$content);
+	if ( strpos($content, '<?php bfa_widget_area') !== FALSE ) {
+		$content = preg_replace_callback(
+			"/<\?php bfa_widget_area(.*?)\((.*?)'(.*?)'(.*?)\)(.*?)\?>/s",
+			"bfa_parse_widget_areas_callback",
+			$content
+		);
 	}
 
 	return $content; 
-}	
+}
 
 
 // Callback for preg_replace_callback
@@ -930,6 +974,7 @@ function bfa_is_pagetemplate_active($pagetemplate = '') {
 		return 0;
 	}
 }
+
 // add category nicenames in body and post class
 	function bfa_category_id_class($classes) {
 	    global $post;
@@ -943,14 +988,6 @@ function bfa_is_pagetemplate_active($pagetemplate = '') {
 	
 	
 
-/**
- * Registers an editor stylesheet for the current theme.
- */
-function wpdocs_theme_add_editor_styles() {
-    $font_url = str_replace( ',', '%2C', '//fonts.googleapis.com/css?family=Lato:300,400,700' );
-    add_editor_style( $font_url );
-}
-add_action( 'after_setup_theme', 'wpdocs_theme_add_editor_styles' );
 
 
 

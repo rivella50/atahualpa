@@ -1,20 +1,25 @@
 <?php
 // Callback function for image replacement
+if ( ! function_exists( 'bfa_image_files' ) ) :
 function bfa_image_files($matches) {
 	$templateURI = get_template_directory_uri(); 
 
 	return '<img src="' . $templateURI . 
 	'/images/icons/' . $matches[1] . '" alt="" />';
 }
+endif;
 
 
 // Callback function for post meta replacement
+if ( ! function_exists( 'bfa_meta_value' ) ) :
 function bfa_meta_value($matches) {
 	global $post;
 	return get_post_meta($post->ID, $matches[1], true);
 }
+endif;
 
 // Date callback
+if ( ! function_exists( 'bfa_parse_date_callback' ) ) :
 function bfa_parse_date_callback( $matches ) {
 	ob_start(); 
 		the_time($matches[2]); 
@@ -22,8 +27,10 @@ function bfa_parse_date_callback( $matches ) {
 	ob_end_clean();	
 	return $date;
 }
+endif;
 
 // Date modified callback
+if ( ! function_exists( 'bfa_parse_date_modified_callback' ) ) :
 function bfa_parse_date_modified_callback( $matches ) {
 	ob_start(); 
 		the_modified_time($matches[2]); 
@@ -31,7 +38,9 @@ function bfa_parse_date_modified_callback( $matches ) {
 	ob_end_clean();	
 	return $date_modified;
 }
+endif;
 
+if ( ! function_exists( 'bfa_postinfo' ) ) :
 function bfa_postinfo($postinfo_string) {
 
 	// one theme option needed below for nofollow trackback / RSS links yes/no
@@ -132,7 +141,7 @@ function bfa_postinfo($postinfo_string) {
 
 	// Author email address obfuscated
 	if ( strpos($postinfo_string,'%author-email%') !== FALSE ) {
-		$postinfo = str_replace("%author-email%", antispambot(get_the_author_email()), $postinfo);
+		$postinfo = str_replace("%author-email%", antispambot(get_the_author_meta('user_email')), $postinfo);
 	}
 
 	// Author website URL
@@ -249,11 +258,12 @@ function bfa_postinfo($postinfo_string) {
 			$posttags = get_the_tags();
 		
 			if ($posttags) { 
+				$tag_list = '';
 				foreach($posttags as $tag) {
 				$tag_list .= $tag->name . $tag_matches[4]; 
 				}
 				// remove last separator
-				$tag_list = preg_replace("/".$tag_matches[4]."$/mi", "", $tag_list);
+				$tag_list = preg_replace("/".preg_quote((string) ($tag_matches[4] ?? ''), '/')."$/mi", "", $tag_list);
 				$tags = $tag_matches[2] . $tag_list . $tag_matches[6];
 			} else { 
 				$tags = ""; 
@@ -535,9 +545,12 @@ function bfa_postinfo($postinfo_string) {
 		
 	return $postinfo;
 }
+endif;
 
+if ( ! function_exists( 'bfa_getH' ) ) :
 function bfa_getH() {
 	global $bfa_ata, $post;
 	return('#');
 }
+endif;
 ?>

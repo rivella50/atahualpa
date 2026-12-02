@@ -509,9 +509,33 @@
 			$bfa_ata['h_blogtitle'] = 1; $bfa_ata['h_posttitle'] = 2; 
 		}
 
-		$result = array($bfa_ata, $cols, $left_col, $left_col2, $right_col, $right_col2, $bfa_ata['h_blogtitle'], $bfa_ata['h_posttitle']);
+		
+        $result = array(
+            $bfa_ata,
+            $cols,
+            $left_col,
+            $left_col2,
+            $right_col,
+            $right_col2,
+            $bfa_ata['h_blogtitle'],
+            $bfa_ata['h_posttitle']
+        );
 
-	return $result;
+        // PHP 8+ safety: always return a valid array
+        if ( ! is_array( $result ) ) {
+            return array(
+                array(), // $bfa_ata
+                1,       // $cols
+                'off',   // $left_col
+                'off',   // $left_col2
+                'off',   // $right_col
+                'off',   // $right_col2
+                1,       // h_blogtitle
+                2        // h_posttitle
+            );
+        }
+
+	    return $result;
 	}
 }
 ?>

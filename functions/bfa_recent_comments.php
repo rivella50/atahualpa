@@ -213,6 +213,12 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 	  // Fetch the options, check them and if need be, update the options array
 	  $bfa_rc_options = $bfa_rc_newoptions = get_option('widget_simple_recent_comments');
+
+      //added for PHP 8.4+
+      if ( ! is_array( $bfa_rc_options ) ) {
+        $bfa_rc_options = $bfa_rc_newoptions = [];
+      }
+
 	  if ( isset($_POST["bfa_rc_src-submit"]) ) {
 	    $bfa_rc_newoptions['bfa_rc_title'] = strip_tags(stripslashes($_POST["bfa_rc_src-title"]));
 	    $bfa_rc_newoptions['bfa_rc_src_count'] = (int) $_POST["bfa_rc_src_count"];
@@ -246,44 +252,65 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 	    update_option('widget_simple_recent_comments', $bfa_rc_options);
 	  }
 
-	  // Default options to the parameters
-	  if ( !$bfa_rc_options['bfa_rc_src_count'] ) $bfa_rc_options['bfa_rc_src_count'] = 7;
-	  if ( !isset($bfa_rc_options['bfa_rc_src_length']) ) $bfa_rc_options['bfa_rc_src_length'] = 60;
-	  if ( !isset($bfa_rc_options['bfa_rc_linking_scheme']) ) $bfa_rc_options['bfa_rc_linking_scheme'] = "Author Comment link-all";
-	  if ( !isset($bfa_rc_options['point_first_link']) ) $bfa_rc_options['point_first_link'] = "author";
-	  if ( !isset($bfa_rc_options['point_second_link']) ) $bfa_rc_options['point_second_link'] = "comment";
-	  if ( !isset($bfa_rc_options['limit_by']) ) $bfa_rc_options['limit_by'] = "letters";
-	  if ( !isset($bfa_rc_options['author_nofollow']) ) $bfa_rc_options['author_nofollow'] = "on";
-	  
-	  $bfa_rc_src_count = $bfa_rc_options['bfa_rc_src_count'];
-	  $bfa_rc_src_length = $bfa_rc_options['bfa_rc_src_length'];
-	  $bfa_rc_linking_scheme = $bfa_rc_options['bfa_rc_linking_scheme'];
-	  $point_first_link = $bfa_rc_options['point_first_link'];
-	  $point_second_link = $bfa_rc_options['point_second_link'];
-	  $add_dots = $bfa_rc_options['add_dots'];
-	  $limit_by = $bfa_rc_options['limit_by'];
-	  $author_bold = $bfa_rc_options['author_bold'];	  
-	  $author_em = $bfa_rc_options['author_em'];	  
-	  $comment_bold = $bfa_rc_options['comment_bold'];	  
-	  $comment_em = $bfa_rc_options['comment_em'];	  
-	  $post_bold = $bfa_rc_options['post_bold'];	  
-	  $post_em = $bfa_rc_options['post_em'];	  
-	  $author_nofollow = $bfa_rc_options['author_nofollow'];	  
-	  $bfa_rc_display_homepage = $bfa_rc_options['bfa_rc_display_homepage'];
-	  $bfa_rc_display_category = $bfa_rc_options['bfa_rc_display_category'];
-	  $bfa_rc_display_post = $bfa_rc_options['bfa_rc_display_post'];
-	  $bfa_rc_display_page = $bfa_rc_options['bfa_rc_display_page'];
-	  $bfa_rc_display_archive = $bfa_rc_options['bfa_rc_display_archive'];
-	  $bfa_rc_display_tag = $bfa_rc_options['bfa_rc_display_tag'];	  
-	  $bfa_rc_display_search = $bfa_rc_options['bfa_rc_display_search'];
-	  $bfa_rc_display_author = $bfa_rc_options['bfa_rc_display_author'];
-	  $bfa_rc_display_404 = $bfa_rc_options['bfa_rc_display_404'];
-	  	  
+	  $defaults = [
+	    'bfa_rc_title'              => '',
+	    'bfa_rc_src_count'          => 7,
+	    'bfa_rc_src_length'         => 60,
+	    'bfa_rc_linking_scheme'     => 'Author Comment link-all',
+	    'point_first_link'          => 'author',
+	    'point_second_link'         => 'comment',
+	    'add_dots'                  => null,
+	    'limit_by'                  => 'letters',
+	    'author_bold'               => null,
+	    'author_em'                 => null,
+	    'comment_bold'              => null,
+	    'comment_em'                => null,
+	    'post_bold'                 => null,
+	    'post_em'                   => null,
+	    'author_nofollow'           => 'on',
+	    'bfa_rc_display_homepage'   => null,
+	    'bfa_rc_display_category'   => null,
+	    'bfa_rc_display_post'       => null,
+	    'bfa_rc_display_page'       => null,
+	    'bfa_rc_display_archive'    => null,
+	    'bfa_rc_display_tag'        => null,
+	    'bfa_rc_display_search'     => null,
+	    'bfa_rc_display_author'     => null,
+	    'bfa_rc_display_404'        => null,
+	  ];
+
+	  $bfa_rc_options = array_merge( $defaults, $bfa_rc_options );
+
 	  // Deal with HTML in the parameters
 	  if(isset($bfa_rc_options['bfa_rc_pre_HTML'])) $bfa_rc_pre_HTML = htmlspecialchars($bfa_rc_options['bfa_rc_pre_HTML'], ENT_QUOTES);
 	  if(isset($bfa_rc_options['bfa_rc_post_HTML'])) $bfa_rc_post_HTML = htmlspecialchars($bfa_rc_options['bfa_rc_post_HTML'], ENT_QUOTES);
-	  $bfa_rc_title = htmlspecialchars($bfa_rc_options['bfa_rc_title'], ENT_QUOTES);
+	  
+	  $bfa_rc_title = htmlspecialchars( (string) $bfa_rc_options['bfa_rc_title'], ENT_QUOTES );
+	  $bfa_rc_src_count       = $bfa_rc_options['bfa_rc_src_count'];
+	  $bfa_rc_src_length      = $bfa_rc_options['bfa_rc_src_length'];
+	  $bfa_rc_linking_scheme  = $bfa_rc_options['bfa_rc_linking_scheme'];
+	  $point_first_link       = $bfa_rc_options['point_first_link'];
+	  $point_second_link      = $bfa_rc_options['point_second_link'];
+	  $add_dots               = $bfa_rc_options['add_dots'];
+	  $limit_by               = $bfa_rc_options['limit_by'];
+	  $author_bold            = $bfa_rc_options['author_bold'];
+	  $author_em              = $bfa_rc_options['author_em'];
+	  $comment_bold           = $bfa_rc_options['comment_bold'];
+	  $comment_em             = $bfa_rc_options['comment_em'];
+	  $post_bold              = $bfa_rc_options['post_bold'];
+	  $post_em                = $bfa_rc_options['post_em'];
+	  $author_nofollow        = $bfa_rc_options['author_nofollow'];
+	  $bfa_rc_display_homepage = $bfa_rc_options['bfa_rc_display_homepage'];
+	  $bfa_rc_display_category = $bfa_rc_options['bfa_rc_display_category'];
+	  $bfa_rc_display_post     = $bfa_rc_options['bfa_rc_display_post'];
+	  $bfa_rc_display_page     = $bfa_rc_options['bfa_rc_display_page'];
+	  $bfa_rc_display_archive  = $bfa_rc_options['bfa_rc_display_archive'];
+	  $bfa_rc_display_tag      = $bfa_rc_options['bfa_rc_display_tag'];
+	  $bfa_rc_display_search   = $bfa_rc_options['bfa_rc_display_search'];
+	  $bfa_rc_display_author   = $bfa_rc_options['bfa_rc_display_author'];
+	  $bfa_rc_display_404      = $bfa_rc_options['bfa_rc_display_404'];
 
+	  
 ?>
 	    Title: <input style="width: 450px;" id="bfa_rc_src-title" name="bfa_rc_src-title" type="text" value="<?php echo $bfa_rc_title; ?>" />
 	    <hr noshade size="1" style="clear:left; color: #ccc">
