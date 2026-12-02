@@ -98,12 +98,6 @@ include_once (get_template_directory() . '/functions/bfa_post_parts.php');
 if (!function_exists('paged_comments'))  
 	include_once (get_template_directory() . '/functions/bfa_custom_comments.php');
 	
-// Since 3.5.2: JSON for PHP 4 & 5.1:
-if (!function_exists('json_decode')) {
-	include_once (get_template_directory() . '/functions/JSON.php');
-	function json_encode($data) { $json = new Services_JSON(); return( $json->encode($data) ); }
-	function json_decode($data) { $json = new Services_JSON(); return( $json->decode($data) ); }
-}
 function bfa_toArray($data) {
     if (is_object($data)) $data = get_object_vars($data);
     return is_array($data) ? array_map(__FUNCTION__, $data) : $data;
