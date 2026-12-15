@@ -79,6 +79,12 @@ and the modification Last X days by DJ Chuang www.djchuang.com
 
 	  // Fetch the options, check them and if need be, update the options array
 	  $bfa_pp_options = $bfa_pp_newoptions = get_option('widget_mdv_most_commented');
+	  
+	  //Added for PHP 8.4+
+	  if ( ! is_array( $bfa_pp_options ) ) {
+        $bfa_pp_options = $bfa_pp_newoptions = [];
+      }
+
 	  if ( isset($_POST["bfa_pp_src-submit"]) ) {
 	    $bfa_pp_newoptions['bfa_pp_title'] = strip_tags(stripslashes($_POST["bfa_pp_src-title"]));
 	    $bfa_pp_newoptions['bfa_pp_no_posts'] = (int) $_POST["bfa_pp_no_posts"];
@@ -100,25 +106,47 @@ and the modification Last X days by DJ Chuang www.djchuang.com
 	    update_option('widget_mdv_most_commented', $bfa_pp_options);
 	  }
 
-	  // Default options to the parameters
-	  if ( !$bfa_pp_options['bfa_pp_no_posts'] ) $options['bfa_pp_no_posts'] = 10;
-	  if ( !$bfa_pp_options['bfa_pp_min_amount_comments'] OR $bfa_pp_options['bfa_pp_min_amount_comments'] == 0) $bfa_pp_options['bfa_pp_min_amount_comments'] = 1;
+      $defaults = [
+	    'bfa_pp_title'               => '',
+	    'bfa_pp_no_posts'            => 10,
+	    'bfa_pp_duration'            => 30,
+	    'bfa_pp_min_amount_comments' => 1,
+	    'bfa_pp_display_homepage'    => null,
+	    'bfa_pp_display_category'    => null,
+	    'bfa_pp_display_post'        => null,
+	    'bfa_pp_display_page'        => null,
+	    'bfa_pp_display_archive'     => null,
+	    'bfa_pp_display_tag'         => null,
+	    'bfa_pp_display_search'      => null,
+	    'bfa_pp_display_author'      => null,
+	    'bfa_pp_display_404'         => null,
+      ];
 
-	  if(isset($bfa_pp_options['bfa_pp_no_posts'])) $bfa_pp_no_posts = $bfa_pp_options['bfa_pp_no_posts'];
-	  if(isset($bfa_pp_options['bfa_pp_duration'])) $bfa_pp_duration = $bfa_pp_options['bfa_pp_duration'];
-	  $bfa_pp_min_amount_comments = $bfa_pp_options['bfa_pp_min_amount_comments'];
-	  if(isset($bfa_pp_options['bfa_pp_display_homepage'])) $bfa_pp_display_homepage = $bfa_pp_options['bfa_pp_display_homepage'];
-	  if(isset($bfa_pp_options['bfa_pp_display_category'])) $bfa_pp_display_category = $bfa_pp_options['bfa_pp_display_category'];
-	  if(isset($bfa_pp_options['bfa_pp_display_post'])) $bfa_pp_display_post = $bfa_pp_options['bfa_pp_display_post'];
-	  if(isset($bfa_pp_options['bfa_pp_display_page'])) $bfa_pp_display_page = $bfa_pp_options['bfa_pp_display_page'];
-	  if(isset($bfa_pp_options['bfa_pp_display_archive'])) $bfa_pp_display_archive = $bfa_pp_options['bfa_pp_display_archive'];
-	  if(isset($bfa_pp_options['bfa_pp_display_tag'])) $bfa_pp_display_tag = $bfa_pp_options['bfa_pp_display_tag'];	  
-	  if(isset($bfa_pp_options['bfa_pp_display_search'])) $bfa_pp_display_search = $bfa_pp_options['bfa_pp_display_search'];
-	  if(isset($bfa_pp_options['bfa_pp_display_author'])) $bfa_pp_display_author = $bfa_pp_options['bfa_pp_display_author'];
-	  if(isset($bfa_pp_options['bfa_pp_display_404'])) $bfa_pp_display_404 = $bfa_pp_options['bfa_pp_display_404'];
-	  	  
+      $bfa_pp_options = array_merge( $defaults, $bfa_pp_options );
+
+      	  	  
+
 	  // Deal with HTML in the parameters
-	  if(isset($bfa_pp_options['bfa_pp_title'])) $bfa_pp_title = htmlspecialchars($bfa_pp_options['bfa_pp_title'], ENT_QUOTES);
+	  
+
+      $bfa_pp_title = htmlspecialchars(
+        (string) ($bfa_pp_options['bfa_pp_title'] ?? ''),
+        ENT_QUOTES
+      );
+
+      $bfa_pp_no_posts            = (int) $bfa_pp_options['bfa_pp_no_posts'];
+      $bfa_pp_duration            = (int) $bfa_pp_options['bfa_pp_duration'];
+      $bfa_pp_min_amount_comments = (int) $bfa_pp_options['bfa_pp_min_amount_comments'];
+
+      $bfa_pp_display_homepage = $bfa_pp_options['bfa_pp_display_homepage'];
+      $bfa_pp_display_category = $bfa_pp_options['bfa_pp_display_category'];
+      $bfa_pp_display_post     = $bfa_pp_options['bfa_pp_display_post'];
+      $bfa_pp_display_page     = $bfa_pp_options['bfa_pp_display_page'];
+      $bfa_pp_display_archive  = $bfa_pp_options['bfa_pp_display_archive'];
+      $bfa_pp_display_tag      = $bfa_pp_options['bfa_pp_display_tag'];
+      $bfa_pp_display_search   = $bfa_pp_options['bfa_pp_display_search'];
+      $bfa_pp_display_author   = $bfa_pp_options['bfa_pp_display_author'];
+      $bfa_pp_display_404      = $bfa_pp_options['bfa_pp_display_404'];
 
 ?>
 	    Title: <input style="width: 450px;" id="bfa_pp_src-title" name="bfa_pp_src-title" type="text" value="<?php echo $bfa_pp_title; ?>" />

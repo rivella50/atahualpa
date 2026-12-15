@@ -7,9 +7,7 @@ function bfa_ata_admin() {
     if ( isset($_REQUEST['reset']) ) echo '<div id="message" class="updated fade"><p><strong>Atahualpa settings reset.</strong></p></div>';
 ?>
 <table width="100%" cellpadding="2" cellspacing="0"><tr><td valign="middle" width="380"><h2 style="margin:0 30px 0 0; padding: 5px 0 5px 0;">
-Atahualpa <?php echo $bfa_ata_version; ?></h2></td><td valign="middle">
-<iframe src="http://wordpress.bytesforall.com/update.php?theme=Atahualpa&version=<?php 
-echo $bfa_ata_version; ?>" width="98%" height="40" scrolling="no" frameborder="0"></iframe></td>
+Atahualpa <?php echo $bfa_ata_version; ?></h2></td><td valign="middle"></td>
 </tr></table>
 
 <div class="wrap" style="margin: 0 10px 0 0">

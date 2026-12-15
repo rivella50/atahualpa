@@ -1,4 +1,5 @@
 <?php
+if ( ! function_exists( 'bfa_hor_cats' ) ) :
 function bfa_hor_cats($sort_order = "ID", $order = "ASC", $levels = "", $titles = "No", $exclude = "") { 
 	
 	// allow option "order" only if Plugin "My category Order" is activated:
@@ -31,9 +32,11 @@ function bfa_hor_cats($sort_order = "ID", $order = "ASC", $levels = "", $titles 
 
 	return $list_cat_string;
 }
+endif;
 
 
 
+if ( ! function_exists( 'bfa_add_descr_cat_menu_links' ) ) :
 function bfa_add_descr_cat_menu_links($matches) {
 	
 	global $bfa_ata; 
@@ -52,4 +55,5 @@ function bfa_add_descr_cat_menu_links($matches) {
 	}
 	
 }
+endif;
 ?>

@@ -10,10 +10,12 @@ $wordpress_base = home_url();
 $template_path = str_replace( $wordpress_base, '', $templateURI) . '/';
 
 // example.com/home
-$server_name_incl_wp_dir = str_replace("http://", "", $wordpress_base);
+$host = parse_url($wordpress_base, PHP_URL_HOST);
+$server_name = $_SERVER['SERVER_NAME'] ?? $host;
+$server_name_incl_wp_dir = preg_replace('#^https?://#', '', $wordpress_base);
 
 // /home
-$wordpress_dir = str_replace($_SERVER['SERVER_NAME'], '', $server_name_incl_wp_dir);
+$wordpress_dir = str_replace($server_name, '', $server_name_incl_wp_dir);
 
 // /home/wp-content/themes/atahualpa/
 $css_img_path = $wordpress_dir . $template_path;
@@ -163,7 +165,7 @@ $options1 = array(
 	"type" 		=> "info",
 	"info" 		=> "<br />Export the current Atahualpa settings and download them as a text file. This text file can be imported into this or another 
 					Atahualpa 3.4.7+ installation:<br /><br /><a class='button' href='" . $wordpress_base . "/?bfa_ata_file=settings-download' id='settings-download'><strong>Export &amp; Download</strong> Atahualpa Settings File</a>
-					<br /><br />The file will be named <code>ata-" . str_replace('.','', $_SERVER['SERVER_NAME']) . "-" . date('Y') . date('m') . date('d') . ".txt</code>. After you downloaded it, 
+					<br /><br />The file will be named <code>ata-" . str_replace('.', '', $server_name) . "-" . date('Y') . date('m') . date('d') . ".txt</code>. After you downloaded it, 
 					you can (but don't need to) rename the file to something more meaningful.
 					"
 ),

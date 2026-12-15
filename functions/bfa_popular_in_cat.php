@@ -85,6 +85,10 @@ and the modification Last X days by DJ Chuang www.djchuang.com
 
 	  // Fetch the options, check them and if need be, update the options array
 	  $bfa_pic_options = $bfa_pic_newoptions = get_option('widget_mdv_most_commented_per_cat');
+      if ( !is_array($bfa_pic_options) ) {
+        $bfa_pic_options = $bfa_pic_newoptions = array();
+      }
+
 	  if ( isset($_POST["bfa_pic_src-submit"]) ) {
 	    $bfa_pic_newoptions['bfa_pic_title'] = strip_tags(stripslashes($_POST["bfa_pic_src-title"]));
 	    $bfa_pic_newoptions['bfa_pic_no_posts'] = (int) $_POST["bfa_pic_no_posts"];
@@ -103,14 +107,15 @@ and the modification Last X days by DJ Chuang www.djchuang.com
 	  if ( !isset($bfa_pic_options['bfa_pic_no_posts']) ) $bfa_pic_options['bfa_pic_no_posts'] = 10;
 	  if ( !isset($bfa_pic_options['bfa_pic_min_amount_comments']) ) $bfa_pic_options['bfa_pic_min_amount_comments'] = 1;
 
-	  $bfa_pic_no_posts = $bfa_pic_options['bfa_pic_no_posts'];
-	  $bfa_pic_duration = $bfa_pic_options['bfa_pic_duration'];
-	  $bfa_pic_min_amount_comments = $bfa_pic_options['bfa_pic_min_amount_comments'];
-	  $bfa_pic_append_cat_title = $bfa_pic_options['bfa_pic_append_cat_title'];
-	  $bfa_pic_prepend_cat_title = $bfa_pic_options['bfa_pic_prepend_cat_title'];
-	  	  
-	  // Deal with HTML in the parameters
-	  $bfa_pic_title = htmlspecialchars($bfa_pic_options['bfa_pic_title'], ENT_QUOTES);
+
+	  $bfa_pic_no_posts = $bfa_pic_options['bfa_pic_no_posts'] ?? 10;
+	  $bfa_pic_duration = $bfa_pic_options['bfa_pic_duration'] ?? 0; // choose a sensible default
+	  $bfa_pic_min_amount_comments = $bfa_pic_options['bfa_pic_min_amount_comments'] ?? 1;
+	  $bfa_pic_append_cat_title = $bfa_pic_options['bfa_pic_append_cat_title'] ?? '';
+	  $bfa_pic_prepend_cat_title = $bfa_pic_options['bfa_pic_prepend_cat_title'] ?? '';
+	  $bfa_pic_title = htmlspecialchars($bfa_pic_options['bfa_pic_title'] ?? '', ENT_QUOTES);
+
+
 
 ?>
 	    Title: <input style="width: 450px;" id="bfa_pic_src-title" name="bfa_pic_src-title" type="text" value="<?php echo $bfa_pic_title; ?>" />

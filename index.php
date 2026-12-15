@@ -1,5 +1,34 @@
 <?php 
-list($bfa_ata, $cols, $left_col, $left_col2, $right_col, $right_col2, $bfa_ata['h_blogtitle'], $bfa_ata['h_posttitle']) = bfa_get_options();
+$_bfa_opts = bfa_get_options();
+$_bfa_opts = is_array($_bfa_opts) ? $_bfa_opts : array();
+
+/*
+ * Expected structure from bfa_get_options():
+ * 0 => $bfa_ata
+ * 1 => $cols
+ * 2 => $left_col
+ * 3 => $left_col2
+ * 4 => $right_col
+ * 5 => $right_col2
+ * 6 => h_blogtitle
+ * 7 => h_posttitle
+ */
+
+$bfa_ata     = isset($_bfa_opts[0]) && is_array($_bfa_opts[0]) ? $_bfa_opts[0] : array();
+$cols        = $_bfa_opts[1] ?? null;
+$left_col    = $_bfa_opts[2] ?? null;
+$left_col2   = $_bfa_opts[3] ?? null;
+$right_col   = $_bfa_opts[4] ?? null;
+$right_col2  = $_bfa_opts[5] ?? null;
+
+if ( isset($_bfa_opts[6]) ) {
+    $bfa_ata['h_blogtitle'] = $_bfa_opts[6];
+}
+
+if ( isset($_bfa_opts[7]) ) {
+    $bfa_ata['h_posttitle'] = $_bfa_opts[7];
+}
+
 get_header(); 
 extract($bfa_ata); 
 global $bfa_ata_postcount;
