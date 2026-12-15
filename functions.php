@@ -1,5 +1,5 @@
 <?php
-$bfa_ata_version = "3.7.27";
+$bfa_ata_version = "3.7.28";
 
 // Load translation file above
 
